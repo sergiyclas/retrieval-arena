@@ -35,3 +35,11 @@ Thumbs.db
 
 # Benchmark caches: indexes and embeddings are rebuilt, never committed
 .cache/
+HANDOFF.md
+
+# Claude Code
+.claude/
+
+
+# Generated terminal mock-ups, only the rendered PNGs are committed
+docs/*.html
