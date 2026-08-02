@@ -47,7 +47,6 @@ def test_free_strategies_can_be_constructed_without_keys(no_keys):
 
 def test_config_has_no_keys_in_this_environment(no_keys):
     assert no_keys.OPENAI_API_KEY is None
-    assert no_keys.ANTHROPIC_API_KEY is None
 
 
 def test_free_set_covers_the_core_strategies():

@@ -46,9 +46,9 @@ RERANKER_MODEL = os.getenv(
     "cross-encoder/ms-marco-MiniLM-L6-v2",
 )
 
-# Optional layer: only HyDE and the generation metrics need a key.
+# Optional layer: only the HyDE strategy needs a key. Everything in the published
+# table runs without one.
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
-ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
 
 DATASETS = {
     "scifact": {

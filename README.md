@@ -162,24 +162,24 @@ outright on a substantial share of queries.
 
 <br>
 
-**Running the benchmark** — four strategies over two corpora, no API key involved
+**Running the benchmark** – four strategies over two corpora, no API key involved
 
 ![Run](docs/01-run-terminal.png)
 
-**Generated results table** — every metric with its 95% bootstrap interval
+**Generated results table** – every metric with its 95% bootstrap interval
 
 ![Results](docs/02-results-table.png)
 
-**Headline comparison** — nDCG@10 per strategy and dataset, error bars are the intervals
+**Headline comparison** – nDCG@10 per strategy and dataset, error bars are the intervals
 
 ![Headline](docs/03-headline.png)
 
-**Per-query breakdown** — where BM25 beats dense and where it loses, query by query.
+**Per-query breakdown** – where BM25 beats dense and where it loses, query by query.
 The average hides this completely
 
 ![Per-query](docs/04-per-query.png)
 
-**Significance matrix** — paired permutation p-values; bold cells are the differences
+**Significance matrix** – paired permutation p-values; bold cells are the differences
 that survive a significance test
 
 ![Significance](docs/05-significance.png)
