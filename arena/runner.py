@@ -15,6 +15,7 @@ from pathlib import Path
 import config
 from arena.corpora.loaders import Corpus, load_beir
 from arena.metrics.bootstrap import bootstrap_ci
+from arena.metrics.query_types import classify, scores_by_bucket
 from arena.metrics.retrieval import (
     aggregate,
     per_query_scores,
@@ -86,6 +87,7 @@ def evaluate(
     qrels_path = config.RUNS_DIR / f"{corpus.name}-qrels.txt"
     write_trec_qrels(qrels_path, corpus.qrels)
 
+    query_types = classify(corpus)
     strategies = build_strategies(strategy_names)
 
     logger.info("Indexing %d strategies over %s", len(strategies), corpus.name)
@@ -105,6 +107,7 @@ def evaluate(
         "embedding_model": config.EMBEDDING_MODEL,
         "reranker_model": config.RERANKER_MODEL,
         "indexing_seconds": round(indexing_seconds, 2),
+        "query_types": query_types.counts(),
         "strategies": {},
     }
 
@@ -135,6 +138,13 @@ def evaluate(
             },
             "per_query": {
                 label: {qid: round(value, 4) for qid, value in scores.items()}
+                for label, scores in per_query.items()
+            },
+            "by_query_type": {
+                label: {
+                    bucket: round(value, 4)
+                    for bucket, value in scores_by_bucket(scores, query_types).items()
+                }
                 for label, scores in per_query.items()
             },
         }
