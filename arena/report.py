@@ -20,6 +20,7 @@ import numpy as np  # noqa: E402
 
 import config  # noqa: E402
 from arena.metrics.bootstrap import paired_permutation_test  # noqa: E402
+from arena.metrics.query_types import BUCKETS  # noqa: E402
 
 logger = logging.getLogger(__name__)
 
@@ -41,14 +42,19 @@ END_MARKER = "<!-- BENCHMARK:END -->"
 
 
 def load_reports(results_dir: Path | None = None) -> dict[str, dict]:
-    """Load every dataset report, skipping the smoke profile."""
+    """Load every dataset report.
+
+    The directory also holds the regression baseline and, after a smoke run, a partial
+    report; neither belongs in the published tables.
+    """
     results_dir = results_dir or config.RESULTS_DIR
     reports = {}
     for path in sorted(results_dir.glob("*.json")):
         report = json.loads(path.read_text(encoding="utf-8"))
-        if report["dataset"].endswith("-smoke"):
+        dataset = report.get("dataset")
+        if dataset is None or dataset.endswith("-smoke"):
             continue
-        reports[report["dataset"]] = report
+        reports[dataset] = report
     return reports
 
 
@@ -101,6 +107,27 @@ def format_significance_table(report: dict, metric: str = HEADLINE_METRIC) -> st
             marker = "**" if p_value < 0.05 else ""
             cells.append(f"{marker}{p_value:.3f}{marker}")
         rows.append(f"| `{row_name}` | {' | '.join(cells)} |")
+
+    return "\n".join([header, separator, *rows])
+
+
+def format_query_type_table(report: dict, metric: str = HEADLINE_METRIC) -> str:
+    """Per-bucket scores, so the reader can see where each strategy earns its average."""
+    counts = report.get("query_types", {})
+    buckets = [b for b in BUCKETS if counts.get(b)]
+    if not buckets:
+        return ""
+
+    header = "| Strategy | " + " | ".join(
+        f"{bucket} (n={counts[bucket]})" for bucket in buckets
+    ) + " |"
+    separator = "|:---" * (len(buckets) + 1) + "|"
+
+    rows = []
+    for name in sorted(report["strategies"]):
+        values = report["strategies"][name].get("by_query_type", {}).get(metric, {})
+        cells = [f"{values.get(bucket, 0.0):.4f}" for bucket in buckets]
+        rows.append(f"| `{name}` | {' | '.join(cells)} |")
 
     return "\n".join([header, separator, *rows])
 
@@ -194,6 +221,47 @@ def chart_per_query(report: dict, path: Path, metric: str = HEADLINE_METRIC) -> 
     logger.info("Wrote %s", path.name)
 
 
+def chart_query_types(report: dict, path: Path, metric: str = HEADLINE_METRIC) -> None:
+    """Score per query bucket, which is where the strategies actually differ.
+
+    BM25 has a precise signal when a query contains a rare term and nothing to
+    discriminate with when it does not. The overall average averages that away.
+    """
+    strategies = report["strategies"]
+    buckets = [b for b in BUCKETS if report.get("query_types", {}).get(b)]
+    if not buckets:
+        return
+
+    names = sorted(strategies)
+    fig, ax = plt.subplots(figsize=(9, 5))
+    width = 0.8 / max(len(names), 1)
+    positions = np.arange(len(buckets))
+
+    for offset, name in enumerate(names):
+        values = strategies[name].get("by_query_type", {}).get(metric, {})
+        heights = [values.get(bucket, 0.0) for bucket in buckets]
+        ax.bar(
+            positions + offset * width,
+            heights,
+            width,
+            label=name,
+            color=COLOURS.get(name),
+        )
+
+    counts = report.get("query_types", {})
+    labels = [f"{bucket}\n(n={counts.get(bucket, 0)})" for bucket in buckets]
+    ax.set_xticks(positions + width * (len(names) - 1) / 2)
+    ax.set_xticklabels(labels)
+    ax.set_ylabel(metric)
+    ax.set_title(f"{metric} by query type on {report['dataset']}")
+    ax.legend(loc="best", fontsize=9)
+    ax.grid(axis="y", alpha=0.3)
+    fig.tight_layout()
+    fig.savefig(path, dpi=140)
+    plt.close(fig)
+    logger.info("Wrote %s", path.name)
+
+
 def chart_significance(report: dict, path: Path, metric: str = HEADLINE_METRIC) -> None:
     """Matrix of pairwise p-values, coloured by significance."""
     names = sorted(report["strategies"])
@@ -265,6 +333,19 @@ def build_markdown(reports: dict[str, dict]) -> str:
         lines.append("</details>")
         lines.append("")
 
+        by_type = format_query_type_table(report)
+        if by_type:
+            lines.append("<details>")
+            lines.append(
+                f"<summary>{HEADLINE_METRIC} by query type "
+                "(bucketed by the rarest term in the query)</summary>"
+            )
+            lines.append("")
+            lines.append(by_type)
+            lines.append("")
+            lines.append("</details>")
+            lines.append("")
+
     any_report = next(iter(reports.values()))
     lines.append(
         f"Embeddings: `{any_report['embedding_model']}`, "
@@ -316,6 +397,7 @@ def main() -> None:
     for dataset, report in reports.items():
         chart_per_query(report, config.CHARTS_DIR / f"per-query-{dataset}.png")
         chart_significance(report, config.CHARTS_DIR / f"significance-{dataset}.png")
+        chart_query_types(report, config.CHARTS_DIR / f"query-types-{dataset}.png")
 
     markdown = build_markdown(reports)
     (config.RESULTS_DIR / "summary.md").write_text(markdown, encoding="utf-8")
