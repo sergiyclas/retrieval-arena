@@ -1,0 +1,37 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+body{margin:0;background:#0d1117;font-family:'Cascadia Code','Consolas',monospace}
+.term{width:900px;margin:16px auto;background:#161b22;border:1px solid #30363d;
+border-radius:10px;overflow:hidden}
+.bar{background:#21262d;padding:9px 14px;display:flex;gap:8px;align-items:center}
+.dot{width:11px;height:11px;border-radius:50%}
+.r{background:#ff5f56}.y{background:#ffbd2e}.g{background:#27c93f}
+.title{color:#8b949e;font-size:12px;margin-left:10px}
+pre{margin:0;padding:16px;color:#c9d1d9;font-size:12.5px;line-height:1.6;
+white-space:pre}
+.p{color:#58a6ff}.c{color:#7ee787}.o{color:#e3b341}.d{color:#8b949e}
+.h{color:#d2a8ff}.w{color:#ffa657}
+</style></head><body>
+<div class="term">
+<div class="bar"><span class="dot r"></span><span class="dot y"></span>
+<span class="dot g"></span><span class="title">make report</span></div>
+<pre><span class="p">$</span> <span class="c">make report</span>
+
+<span class="h">### nfcorpus</span>
+
+<span class="d">Strategy                       nDCG@10             Recall@50   s/query   key</span>
+<span class="d">----------------------------------------------------------------------------</span>
+<span class="o">hybrid-rrf      </span>  0.3566 [0.320,0.393]  0.2630 [0.235,0.292]     0.019    no
+<span class="o">dense+rerank    </span>  0.3500 [0.316,0.386]  0.2591 [0.231,0.289]     1.235    no
+<span class="o">dense           </span>  0.3371 [0.302,0.370]  0.2591 [0.231,0.289]     0.019    no
+<span class="o">bm25            </span>  0.3210 [0.288,0.355]  0.2179 [0.190,0.247]     0.001    no
+
+<span class="h">### scifact</span>
+
+<span class="d">Strategy                       nDCG@10             Recall@50   s/query   key</span>
+<span class="d">----------------------------------------------------------------------------</span>
+<span class="o">hybrid-rrf      </span>  0.7289 [0.686,0.771]  0.9500 [0.925,0.973]     0.021    no
+<span class="o">dense           </span>  0.7200 [0.677,0.763]  0.9283 [0.898,0.955]     0.124    no
+<span class="o">dense+rerank    </span>  0.6995 [0.658,0.743]  0.9283 [0.898,0.955]     1.197    no
+<span class="o">bm25            </span>  0.6863 [0.643,0.731]  0.8852 [0.850,0.921]     0.001    no
+
+<span class="w">Intervals are 95% percentile bootstrap over 1000 resamples of the query set.</span></pre></div></body></html>
