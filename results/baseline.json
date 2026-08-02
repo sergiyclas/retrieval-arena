@@ -1,0 +1,14 @@
+{
+  "nfcorpus": {
+    "bm25": 0.321,
+    "dense": 0.3371,
+    "hybrid-rrf": 0.3566,
+    "dense+rerank": 0.35
+  },
+  "scifact": {
+    "bm25": 0.6863,
+    "dense": 0.72,
+    "hybrid-rrf": 0.7289,
+    "dense+rerank": 0.6995
+  }
+}
