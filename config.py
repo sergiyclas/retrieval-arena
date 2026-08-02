@@ -39,7 +39,12 @@ RRF_K = int(os.getenv("ARENA_RRF_K", "60"))
 BOOTSTRAP_SAMPLES = int(os.getenv("ARENA_BOOTSTRAP_SAMPLES", "1000"))
 
 EMBEDDING_MODEL = os.getenv("ARENA_EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")
-RERANKER_MODEL = os.getenv("ARENA_RERANKER_MODEL", "BAAI/bge-reranker-base")
+RERANKER_MODEL = os.getenv(
+    # A 22M cross-encoder. bge-reranker-base scores a little higher but runs at about a
+    # fifth of the speed on CPU, which would put a full run out of reach for CI.
+    "ARENA_RERANKER_MODEL",
+    "cross-encoder/ms-marco-MiniLM-L6-v2",
+)
 
 # Optional layer: only HyDE and the generation metrics need a key.
 OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")
